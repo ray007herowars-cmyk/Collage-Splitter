@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Collage Splitter</title>
+<title>Image Toolkit</title>
 <style>
-:root{--bg:#f6f6f9;--pn:#fff;--bd:#e4e4ea;--fg:#17171c;--mut:#7a7a88;--ac:#6366f1;--ac2:#8b5cf6;--hv:#f0f0f5;--ck1:#ececf1;--ck2:#f8f8fb}
-@media(prefers-color-scheme:dark){:root{--bg:#0e0e12;--pn:#16161c;--bd:#2a2a33;--fg:#ececf2;--mut:#8b8b9a;--hv:#20202a;--ck1:#1b1b22;--ck2:#15151b}}
+:root{--bg:#f6f6f9;--pn:#fff;--bd:#e4e4ea;--fg:#17171c;--mut:#7a7a88;--ac:#6366f1;--ac2:#8b5cf6;--hv:#f0f0f5;--ck1:#ececf1;--ck2:#f8f8fb;--ok:#16a34a;--er:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0e12;--pn:#16161c;--bd:#2a2a33;--fg:#ececf2;--mut:#8b8b9a;--hv:#20202a;--ck1:#1b1b22;--ck2:#15151b;--ok:#4ade80;--er:#f87171}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--pn);border-bottom:1px solid var(--bd)}
@@ -37,14 +37,32 @@ select{display:none}.tips{color:var(--mut);font-size:13px;line-height:1.7}.tips 
 footer{display:flex;align-items:center;gap:12px;padding:8px 18px;background:var(--pn);border-top:1px solid var(--bd);color:var(--mut)}
 #pbw{width:180px;height:6px;border-radius:9px;background:var(--hv);overflow:hidden}#pb{height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .2s}
 @media(max-width:900px){main{grid-template-columns:1fr;overflow:auto}#qa{max-height:160px}body{height:auto}}
+
+/* ---- Image Toolkit tabs + Upscale / Find similar ---- */
+header{flex-wrap:wrap}
+.tabs{display:flex;gap:3px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:3px}
+.tabs button{border:0;background:transparent;padding:6px 12px;box-shadow:none}.tabs button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+#tk{flex:1;min-height:0;overflow:auto;padding:18px;width:100%;max-width:1000px;margin:0 auto}
+#tk select{display:inline-block;padding:6px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;font:inherit}
+#tk input[type=number]{width:70px;font-size:14px;padding:6px}
+.tkbox{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.tkdrop{text-align:center;border:2px dashed var(--bd)}.tkdrop.h{border-color:var(--ac)}.tkm{color:var(--mut);font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:10px}
+.tr{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--bd);font-size:13px}
+.tr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr .st{color:var(--mut);min-width:90px;text-align:right}.tr .st.er{color:var(--er)}
+.grp{margin:14px 0}.cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.cd{width:200px;font-size:12px;word-break:break-all;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px}
+.cd img{width:100%;height:150px;object-fit:contain;border-radius:6px}.cd.k{outline:3px solid var(--ok)}
+.bdg{background:var(--ok);color:#fff;border-radius:9px;padding:1px 7px;font-size:11px}
 </style></head><body>
 <header>
-  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg><div><b>Collage Splitter</b><small>Cut, enlarge &amp; export as ZIP</small></div></div>
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg><div><b>Image Toolkit</b><small>Split · Upscale · Find similar</small></div></div>
+  <nav class="tabs"><button class="on" data-t="split">Collage splitter</button><button data-t="up">Upscale</button><button data-t="sim">Find similar</button></nav>
   <div class="sp"></div>
-  <label class="btn">＋ Add collages<input id="fi" type="file" accept="image/*" multiple hidden></label>
-  <button id="all" class="p">Export all as ZIP</button>
+  <span id="sphd" style="display:contents"><label class="btn">＋ Add collages<input id="fi" type="file" accept="image/*" multiple hidden></label>
+  <button id="all" class="p">Export all as ZIP</button></span>
 </header>
-<main>
+<main id="m-split">
   <aside id="qa"><div class="ph">Collages <span id="pos">0 / 0</span></div><div id="list"></div></aside>
   <section id="stage">
     <div id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg><h2>Drop your collages here</h2><p>or click to browse · PNG, JPG, WebP</p></div>
@@ -62,6 +80,33 @@ footer{display:flex;align-items:center;gap:12px;padding:8px 18px;background:var(
     <div class="tips"><b>Tips</b><br>Drag red lines to the photo edges.<br>Click a cell to skip it.<br><kbd>←</kbd> <kbd>→</kbd> switch collage.<br>Next collage reuses your last grid.</div>
   </aside>
 </main>
+
+<section id="tk" hidden>
+ <div class="tkbox tkdrop" id="tk-drop">
+  <div id="tk-count">No photos loaded</div>
+  <p><button class="p" id="tk-addF">Add photos</button> <button id="tk-addD">Add a folder</button> <button id="tk-clr">Clear</button></p>
+  <span class="tkm">or drop image files here · everything runs in your browser, nothing is uploaded</span>
+  <input id="tk-fi" type="file" accept="image/*" multiple hidden><input id="tk-di" type="file" webkitdirectory hidden>
+ </div>
+ <div class="tkbox" id="tk-up">
+  <div class="ctl">
+   <label>Scale <select id="tk-scale"><option>2</option><option>3</option></select></label>
+   <label>Sharpening <input id="tk-sharp" type="range" min="0" max="1" step=".1" value=".5"> <span id="tk-shv">0.5</span></label>
+   <label>Format <select id="tk-fmt"><option value="png">PNG (lossless)</option><option value="jpg">JPEG (95%)</option></select></label>
+   <button class="p" id="tk-goUp">Upscale all</button> <button id="tk-zip" hidden>Save all as ZIP</button>
+  </div>
+  <p class="tkm" style="margin:0">Method: Lanczos → iterative back-projection → halo-free sharpening. No AI, so it sharpens real edges but doesn’t invent detail. EXIF metadata isn’t carried over in the browser version. Very large photos (about 30 MP and up after scaling) may exceed browser limits.</p>
+  <div id="tk-upRows"></div>
+ </div>
+ <div class="tkbox" id="tk-sim" hidden>
+  <div class="ctl">
+   <label>Minimum similarity <input id="tk-thr" type="number" min="70" max="100" value="95"> %</label>
+   <button class="p" id="tk-goSim">Find similar</button> <button id="tk-csv" hidden>Save pairs (CSV)</button>
+  </div>
+  <p class="tkm" style="margin:0">Finds the same photo after resizing, recompression, upscaling, small brightness edits or rotation. It won’t match crops or mirrored copies. Nothing is deleted. The green outline marks the suggested one to keep (highest resolution).</p>
+  <div id="tk-simOut"></div>
+ </div>
+</section>
 <footer><div id="pbw"><div id="pb"></div></div><span id="st">Ready.</span></footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -78,7 +123,7 @@ function add(list){
 }
 $('fi').onchange=e=>add(e.target.files);
 document.body.ondragover=e=>e.preventDefault();
-document.body.ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+document.body.ondrop=e=>{e.preventDefault();if(!$('m-split').hidden)add(e.dataTransfer.files)};
 
 async function loadImg(f){
   try{return await createImageBitmap(f)}catch(e){}
@@ -111,9 +156,9 @@ function resetGrid(){
 }
 $('rows').onchange=resetGrid;$('cols').onchange=resetGrid;
 $('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+addEventListener('keydown',e=>{if($('m-split').hidden)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
-addEventListener('resize',()=>{if(img)draw()});
+addEventListener('resize',()=>{if(img&&!$('m-split').hidden)draw()});
 
 function draw(){
   if(!img||idx<0||!cfg[idx])return;
@@ -239,4 +284,98 @@ let dc=0;
 addEventListener('dragenter',()=>{dc++;document.body.classList.add('dz')});
 addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.remove('dz')}});
 addEventListener('drop',()=>{dc=0;document.body.classList.remove('dz')});
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+/*CORE*/
+function core(){
+const K={l:[3,x=>{x=Math.abs(x);return x<3?(x?Math.sin(Math.PI*x)*Math.sin(Math.PI*x/3)/(Math.PI*Math.PI*x*x/3):1):0}],
+ c:[2,x=>{x=Math.abs(x);return x<1?1.5*x*x*x-2.5*x*x+1:x<2?-.5*x*x*x+2.5*x*x-4*x+2:0}]};
+function wts(n,on,k){const[s,f]=K[k],sc=n/on,fs=Math.max(1,sc),sup=s*fs,idx=[],w=[];
+ for(let o=0;o<on;o++){const c=(o+.5)*sc-.5,a=Math.max(0,Math.ceil(c-sup)),b=Math.min(n-1,Math.floor(c+sup));let t=0;const ww=[];
+  for(let i=a;i<=b;i++){const v=f((i-c)/fs);ww.push(v);t+=v}idx.push(a);w.push(ww.map(v=>v/t))}return[idx,w]}
+function rs(src,w,h,ow,oh,k){const[xi,xw]=wts(w,ow,k),[yi,yw]=wts(h,oh,k),tmp=new Float32Array(ow*h*3),out=new Float32Array(ow*oh*3);
+ for(let y=0;y<h;y++)for(let x=0;x<ow;x++){const a=xi[x],ws=xw[x];let r=0,g=0,b=0;for(let i=0;i<ws.length;i++){const p=(y*w+a+i)*3,v=ws[i];r+=src[p]*v;g+=src[p+1]*v;b+=src[p+2]*v}const q=(y*ow+x)*3;tmp[q]=r;tmp[q+1]=g;tmp[q+2]=b}
+ for(let y=0;y<oh;y++){const a=yi[y],ws=yw[y];for(let x=0;x<ow;x++){let r=0,g=0,b=0;for(let i=0;i<ws.length;i++){const p=((a+i)*ow+x)*3,v=ws[i];r+=tmp[p]*v;g+=tmp[p+1]*v;b+=tmp[p+2]*v}const q=(y*ow+x)*3;out[q]=r;out[q+1]=g;out[q+2]=b}}return out}
+function bp(low,w,h,s,it){const W=w*s,H=h*s;let est=rs(low,w,h,W,H,'l');
+ for(let i=0;i<it;i++){const sim=rs(est,W,H,w,h,'c'),e=new Float32Array(low.length);for(let j=0;j<e.length;j++)e[j]=low[j]-sim[j];const up=rs(e,w,h,W,H,'c');for(let j=0;j<est.length;j++)est[j]+=up[j]}return est}
+function sharp(a,W,H,amt){const k=[0,1,2,3,4,5,6].map(i=>Math.exp(-((i-3)**2)/2)),t=k.reduce((x,y)=>x+y);for(let i=0;i<7;i++)k[i]/=t;
+ const cl=(v,m)=>v<0?0:v>=m?m-1:v,tmp=new Float32Array(a.length),bl=new Float32Array(a.length),o=new Float32Array(a.length);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let c=0;c<3;c++){let s=0;for(let i=0;i<7;i++)s+=a[(y*W+cl(x+i-3,W))*3+c]*k[i];tmp[(y*W+x)*3+c]=s}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let c=0;c<3;c++){let s=0;for(let i=0;i<7;i++)s+=tmp[(cl(y+i-3,H)*W+x)*3+c]*k[i];bl[(y*W+x)*3+c]=s}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let c=0;c<3;c++){let lo=1e9,hi=-1e9;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const v=a[(cl(y+j,H)*W+cl(x+i,W))*3+c];if(v<lo)lo=v;if(v>hi)hi=v}
+  const q=(y*W+x)*3+c,v=a[q]+amt*(a[q]-bl[q]);o[q]=v<lo?lo:v>hi?hi:v}return o}
+function bitsOf(g){const C=[];for(let u=0;u<16;u++)C.push(Float32Array.from({length:32},(_,x)=>Math.cos(Math.PI*(2*x+1)*u/64)));
+ const rt=new Float32Array(512),co=[];for(let y=0;y<32;y++)for(let v=0;v<16;v++){let s=0;for(let x=0;x<32;x++)s+=g[y*32+x]*C[v][x];rt[y*16+v]=s}
+ for(let u=0;u<16;u++)for(let v=0;v<16;v++){let s=0;for(let y=0;y<32;y++)s+=rt[y*16+v]*C[u][y];co.push(s)}
+ const ac=co.slice(1),m=[...ac].sort((a,b)=>a-b)[127];return Uint8Array.from(ac,v=>v>m?1:0)}
+async function up(file,s,amt,fmt,cb){const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}),w=bmp.width,h=bmp.height;
+ if(w*h*s*s>1.2e8)throw new Error('output too large for a browser ('+Math.round(w*h*s*s/1e6)+' MP)');
+ const c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bmp,0,0);bmp.close&&bmp.close();
+ const id=x.getImageData(0,0,w,h).data,W=w*s,H=h*s,out=new Uint8ClampedArray(W*H*4),T=384,P=16,tot=Math.ceil(w/T)*Math.ceil(h/T);let n=0;
+ for(let y0=0;y0<h;y0+=T)for(let x0=0;x0<w;x0+=T){const y1=Math.min(y0+T,h),x1=Math.min(x0+T,w),ya=Math.max(y0-P,0),xa=Math.max(x0-P,0),yb=Math.min(y1+P,h),xb=Math.min(x1+P,w),tw=xb-xa,th=yb-ya;
+  const t=new Float32Array(tw*th*3);for(let j=0;j<th;j++)for(let i=0;i<tw;i++){const p=((ya+j)*w+xa+i)*4,q=(j*tw+i)*3;t[q]=id[p];t[q+1]=id[p+1];t[q+2]=id[p+2]}
+  let e=bp(t,tw,th,s,8);if(amt>0)e=sharp(e,tw*s,th*s,amt);const cy=(y0-ya)*s,cx=(x0-xa)*s,ew=tw*s;
+  for(let j=0;j<(y1-y0)*s;j++)for(let i=0;i<(x1-x0)*s;i++){const q=((cy+j)*ew+cx+i)*3,p=((y0*s+j)*W+x0*s+i)*4;out[p]=e[q];out[p+1]=e[q+1];out[p+2]=e[q+2];out[p+3]=255}
+  cb&&cb(++n/tot);await new Promise(r=>setTimeout(r))}
+ const oc=new OffscreenCanvas(W,H);oc.getContext('2d').putImageData(new ImageData(out,W,H),0,0);
+ return oc.convertToBlob(fmt==='jpg'?{type:'image/jpeg',quality:.95}:{type:'image/png'})}
+async function sig(file){const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}),w=bmp.width,h=bmp.height;
+ const mk=(n,src)=>{const c=new OffscreenCanvas(n,n),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,n,n);return[c,x]};
+ const[c1]=mk(128,bmp);bmp.close&&bmp.close();const[c2,x2]=mk(32,c1),[,x3]=mk(8,c2),d=x2.getImageData(0,0,32,32).data,g=new Float32Array(1024);
+ for(let i=0;i<1024;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+ const cd=x3.getImageData(0,0,8,8).data,col=new Uint8Array(192);for(let i=0;i<64;i++){col[i*3]=cd[i*4];col[i*3+1]=cd[i*4+1];col[i*3+2]=cd[i*4+2]}
+ return{w,h,bytes:file.size,bits:bitsOf(g),col}}
+return{up,sig,rs,bp,sharp,bitsOf}}
+/*END*/
+let files=[],inline=false,pool=[],free=[],jobs={},qu=[],jid=0,upRes=[],pairsCsv='';
+const N=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-1)),inl=core();
+const saveF=(name,data)=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e4)};
+const sync=()=>{$('#tk-zip').hidden=!upRes.some(Boolean)};
+try{const u=URL.createObjectURL(new Blob(['const c=('+core+')();onmessage=async e=>{const{id,t,a}=e.data;try{postMessage({id,r:await c[t](...a,p=>postMessage({id,p}))})}catch(x){postMessage({id,e:String(x&&x.message||x)})}}'],{type:'text/javascript'}));
+ for(let i=0;i<N;i++){const w=new Worker(u);w.onmessage=e=>{const{id,p,r,e:er}=e.data,j=jobs[id];if(!j)return;if(p!=null){j.cb&&j.cb(p);return}delete jobs[id];free.push(w);pump();er?j.rej(new Error(er)):j.res(r)};
+  w.onerror=()=>{inline=true;pool.forEach(x=>x.terminate());pool=[];free=[];for(const k in jobs){const j=jobs[k];delete jobs[k];j.rej(new Error('WF'))}qu.forEach(j=>j.rej(new Error('WF')));qu=[]};pool.push(w)}free=[...pool]}catch(e){inline=true}
+function pump(){while(free.length&&qu.length){const w=free.pop(),j=qu.shift();jobs[j.id]=j;try{w.postMessage({id:j.id,t:j.t,a:j.a})}catch(e){j.rej(e)}}}
+async function exec(t,a,cb){if(!inline){try{return await new Promise((res,rej)=>{qu.push({id:++jid,t,a,cb,res,rej});pump()})}catch(e){if(e.message!=='WF')throw e}}return inl[t](...a,cb)}
+async function runAll(fn,conc){let i=0;await Promise.all(Array.from({length:inline?1:conc},async()=>{while(i<files.length){const k=i++;await fn(files[k],k)}}))}
+const kb=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
+function add(list){const seen=new Set(files.map(f=>f.name+f.size+f.lastModified));for(const f of list){if(!/\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name)&&!/^image\/(jpeg|png|webp|bmp|gif)$/.test(f.type))continue;const k=f.name+f.size+f.lastModified;if(!seen.has(k)){seen.add(k);files.push(f)}}
+ $('#tk-count').textContent=files.length?files.length+(files.length==1?' photo loaded':' photos loaded'):'No photos loaded'}
+$('#tk-addF').onclick=()=>$('#tk-fi').click();$('#tk-addD').onclick=()=>$('#tk-di').click();
+$('#tk-fi').onchange=e=>{add(e.target.files);e.target.value=''};$('#tk-di').onchange=e=>{add(e.target.files);e.target.value=''};
+$('#tk-clr').onclick=()=>{files=[];add([]);$('#tk-upRows').textContent='';$('#tk-simOut').textContent='';upRes=[];sync()};
+const dz=$('#tk-drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('h')};dz.ondragleave=()=>dz.classList.remove('h');dz.ondrop=e=>{e.preventDefault();e.stopPropagation();dz.classList.remove('h');add(e.dataTransfer.files)};
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(t){tabs.forEach(x=>x.classList.toggle('on',x.dataset.t===t));const sp=t==='split';$('#m-split').hidden=!sp;$('#tk').hidden=sp;$('#sphd').hidden=!sp;document.querySelector('footer').hidden=!sp;$('#tk-up').hidden=t!=='up';$('#tk-sim').hidden=t!=='sim';if(sp&&img)draw()}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('#tk-sharp').oninput=e=>$('#tk-shv').textContent=(+e.target.value).toFixed(1);
+
+$('#tk-goUp').onclick=async()=>{if(!files.length)return;const b=$('#tk-goUp');b.disabled=true;const sc=+$('#tk-scale').value,sh=+$('#tk-sharp').value,fmt=$('#tk-fmt').value,box=$('#tk-upRows'),used=new Set();box.textContent='';upRes=[];sync();
+ const st=files.map(f=>{const r=el('div','tr'),s=el('span','st','waiting');r.append(el('span','nm',f.name),s);box.append(r);return s});
+ await runAll(async(f,i)=>{try{st[i].textContent='0%';const blob=await exec('up',[f,sc,sh,fmt],p=>st[i].textContent=Math.round(p*100)+'%');
+   let nm=f.name.replace(/\.[^.]+$/,'')+'_x'+sc+'.'+fmt;if(used.has(nm))nm=String(i+1)+'_'+nm;used.add(nm);upRes[i]={nm,blob};
+   st[i].textContent=kb(blob.size);const sb=el('button',null,'Save');sb.onclick=()=>saveF(nm,blob);st[i].after(sb);sync()}
+  catch(e){st[i].textContent='failed: '+e.message;st[i].className='st er'}},3);b.disabled=false};
+$('#tk-zip').onclick=async()=>{const b=$('#tk-zip'),rs=upRes.filter(Boolean);b.disabled=true;
+ try{for(let p=0;p*40<rs.length;p++){b.textContent='Zipping part '+(p+1)+'…';const items=[];for(const r of rs.slice(p*40,p*40+40))items.push({name:r.nm,data:new Uint8Array(await r.blob.arrayBuffer())});saveF('upscaled_part'+(p+1)+'.zip',zip(items));await new Promise(r=>setTimeout(r,400))}}
+ finally{b.disabled=false;b.textContent='Save all as ZIP'}};
+
+$('#tk-goSim').onclick=async()=>{if(files.length<2)return;const b=$('#tk-goSim'),out=$('#tk-simOut');b.disabled=true;out.textContent='';const thr=Math.min(100,Math.max(70,+$('#tk-thr').value||95))/100,S=[];let n=0;
+ const pr=el('p','tkm','Fingerprinting 0/'+files.length);out.append(pr);
+ await runAll(async(f,i)=>{try{S[i]=await exec('sig',[f])}catch(e){S[i]=null}pr.textContent='Fingerprinting '+(++n)+'/'+files.length},N);
+ const ix=files.map((_,i)=>i).filter(i=>S[i]),P=[],par={};const fd=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x};ix.forEach(i=>par[i]=i);
+ const sim=(a,b)=>{let d=0;for(let k=0;k<255;k++)d+=S[a].bits[k]^S[b].bits[k];return 1-d/255};
+ for(let a=0;a<ix.length;a++)for(let c=a+1;c<ix.length;c++){const i=ix[a],j=ix[c],s=sim(i,j);if(s<thr-1e-9)continue;let cd=0;for(let k=0;k<192;k++)cd+=Math.abs(S[i].col[k]-S[j].col[k]);if(1-cd/192/255<.85)continue;P.push([i,j,s]);par[fd(i)]=fd(j)}
+ const G={};P.forEach(([i,j])=>{const r=fd(i);(G[r]=G[r]||new Set()).add(i).add(j)});const gs=Object.values(G).map(s=>[...s]).sort((a,b)=>b.length-a.length);
+ out.textContent='';out.append(el('p',null,P.length+' similar pair(s) in '+gs.length+' group(s)'+(S.includes(null)?' ('+S.filter(x=>!x).length+' unreadable file(s) skipped)':'')+'.'));
+ gs.forEach((g,gi)=>{const keep=g.reduce((a,c)=>S[c].w*S[c].h>S[a].w*S[a].h||(S[c].w*S[c].h==S[a].w*S[a].h&&S[c].bytes>S[a].bytes)?c:a),bx=el('div','grp'),cs=el('div','cards');
+  bx.append(el('b',null,'Group '+(gi+1)+' · '+g.length+' images'));
+  g.forEach(i=>{const c=el('div','cd'+(i===keep?' k':'')),im=new Image();im.src=URL.createObjectURL(files[i]);im.loading='lazy';c.append(im,el('div',null,files[i].webkitRelativePath||files[i].name),el('div','tkm',S[i].w+'×'+S[i].h+' · '+kb(S[i].bytes)));
+   if(i===keep)c.append(el('span','bdg','suggested keep'));else c.append(el('div','tkm',(sim(i,keep)*100).toFixed(1)+'% similar to keep'));cs.append(c)});
+  bx.append(cs);out.append(bx)});
+ pairsCsv='image_a,image_b,similarity_%\n'+P.sort((a,b)=>b[2]-a[2]).map(([i,j,s])=>'"'+files[i].name.replace(/"/g,'""')+'","'+files[j].name.replace(/"/g,'""')+'",'+(s*100).toFixed(2)).join('\n');
+ $('#tk-csv').hidden=!P.length;b.disabled=false};
+$('#tk-csv').onclick=()=>saveF('similar-pairs.csv',pairsCsv);
+})();
 </script></body></html>

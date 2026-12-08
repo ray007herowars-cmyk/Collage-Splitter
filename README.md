@@ -1,53 +1,50 @@
-# Collage Splitter
+# Image Toolkit
 
-A single-file, browser-based tool that cuts photo collages into individual images, enlarges them, and exports everything as ZIP files. No install, no server, no uploads: all processing happens locally in your browser.
+A small, private, browser-based toolkit for working with photos. It is a single `index.html` with no dependencies, no build step and no server.
 
-## Features
+## Tools
 
-- Load many collages at once (drag and drop or file picker)
-- Adjustable grid: set rows and columns, then drag any line, including the outer edges, to match the photos
-- Click a cell to skip it (e.g. empty slots)
-- The next collage reuses your previous grid, so similar layouts need little or no adjusting
-- Enlarge tiles 1x to 4x with high-quality smoothing
-- Export as JPG or PNG
-- ZIP export for one collage or all of them (split into batches of 40 collages)
-- Collage queue with progress marks, live output-size info, and an export progress bar
-- Light and dark themes
-- Works offline; no dependencies
+### Collage splitter
+Cut collages into separate tiles, optionally enlarge them, and export everything as ZIP.
 
-## Usage
+- Set rows and columns, then drag the red lines to the photo edges.
+- Click a cell to skip it.
+- The next collage reuses your last grid.
+- Export one collage or all of them. Large batches are split into ZIP parts of 40 collages.
 
-1. Open `collage-splitter.html` in Chrome or Edge (double-click it).
-2. Drop in your collages.
-3. Set **Rows** and **Columns**, then drag the red lines to the photo edges.
-4. Click any cell you want to skip.
-5. Press **Next** (or the right arrow key) for the next collage.
-6. Choose **Enlarge** and **Format**, then click **Export all as ZIP**.
+### Upscale
+Enlarge photos 2× or 3× without AI.
 
-Output files are named `<collage-name>_<NN>.jpg` (or `.png`), numbered row by row.
+- Method: Lanczos resize, then iterative back-projection, then halo-free sharpening.
+- It sharpens real edges but does not invent detail.
+- Output as PNG (lossless) or JPEG (95%). Save photos one by one or as ZIP.
 
-| Key | Action |
-| --- | --- |
-| Right arrow | Next collage |
-| Left arrow | Previous collage |
+### Find similar
+Find near-duplicate photos: the same picture after resizing, recompression, upscaling, small brightness or contrast changes, or EXIF rotation.
 
-## Notes and limitations
+- Uses perceptual hashing with a similarity threshold you choose (default 95%).
+- Groups matches, suggests which one to keep (highest resolution), and exports the pairs as CSV.
+- Nothing is ever deleted.
 
-- Only collages you have opened (and set up) are exported; you are warned about any skipped ones.
-- Enlarging is a smooth resize, not AI upscaling. For sharper results, export at 1x and run the output folder through a batch upscaler such as Upscayl.
-- Each export batch is built in memory. For very large images, 4x enlarging, or PNG output, export fewer collages at a time.
-- Grid settings are not saved. Closing or refreshing the tab resets them.
-- Your browser may ask permission to download multiple files; allow it.
+## Privacy
 
-## Requirements
+Everything runs locally in your browser. Your photos are never uploaded anywhere.
 
-- A current desktop browser (Chrome or Edge recommended; Firefox and Safari should also work)
-- At least 8 GB of RAM recommended for large batches
+## Limits
 
-## Deployment
+- Upscaled photos lose EXIF metadata (camera, date, GPS).
+- Very large photos (about 30 MP and up after scaling) may exceed browser limits.
+- Upscaling is CPU-heavy. Expect about a minute or two per 12 MP photo.
+- Find similar does not match crops or mirrored copies.
 
-It is a static file. Host it anywhere that serves HTML (rename to `index.html` if you like), or just share the file. If your host sets a strict Content Security Policy, allow inline scripts and styles and `img-src data: blob:`.
+## Run locally
+
+Open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari). No install needed.
+
+## Deploy
+
+Any static host works. With GitHub Pages: **Settings → Pages → Deploy from a branch → main → / (root)**.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE).
